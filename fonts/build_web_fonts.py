@@ -19,6 +19,9 @@ FONTS = [
          axes={"wght": 400, "INFM": 1, "BNCE": 0, "SPAC": 0}, features=["rlig"]),
     dict(key="playpen", title="Playpen Sans", file="PlaypenSans[wght].ttf", url=GF + "playpensans/PlaypenSans%5Bwght%5D.ttf",
          axes={"wght": 400}, features=["calt"]),
+    # Его почерк: карандаш в клетку, снято телефоном 10.10.2026, вырезано photo2font/p2f.py (rand + calt)
+    dict(key="kirsanov", title="Кривой почерк", file="Kirsanov.ttf", url=None, axes={},
+         features=["rand", "calt"], license="образец Caerno, не для распространения"),
 ]
 LICENSE = "SIL Open Font License 1.1 (google/fonts)"
 
@@ -64,7 +67,7 @@ def substitutions(f, features):
 
 def build(spec):
     path = os.path.join(HERE, "src", spec["file"])
-    if not os.path.exists(path):
+    if not os.path.exists(path) and spec.get("url"):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         urllib.request.urlretrieve(spec["url"], path)
     f = TTFont(path)
@@ -88,7 +91,7 @@ def build(spec):
     data = buf.getvalue()
     print(f"{spec['key']}: {len(data) // 1024} КБ, букв с вариантами: {len(variants)}, "
           f"форм у «б»: {len(variants.get('б', [0]))}")
-    return dict(title=spec["title"], license=LICENSE, b64=base64.b64encode(data).decode(), variants=variants)
+    return dict(title=spec["title"], license=spec.get("license", LICENSE), b64=base64.b64encode(data).decode(), variants=variants)
 
 
 if __name__ == "__main__":

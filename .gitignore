@@ -1,3 +1,6 @@
 rand-test/
 fonts/src/
 __pycache__/
+photo2font/real/
+photo2font/out/
+photo2font/regress.sh

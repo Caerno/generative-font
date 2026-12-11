@@ -1,8 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Живой почерк → PDF</title>
+<title>Living handwriting → PDF</title>
+<meta name="description" content="Turns text into a handwriting-like PDF: random letter forms from the font's own alternates, per-letter warp, vector PDF with a searchable text layer. Runs in the browser.">
+<meta property="og:title" content="Living handwriting → PDF">
+<meta property="og:description" content="Turns text into a handwriting-like PDF: random letter forms from the font's own alternates, per-letter warp, vector PDF with a searchable text layer. Runs in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
@@ -236,13 +239,16 @@ function formsCount(f) {
   return +Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 1;
 }
 let T = null;
+// Названия и лицензии своих шрифтов в fonts.js — по-русски; на английском интерфейсе — эти.
+const FONT_EN = { 'Кривой почерк': { title: 'Wobbly handwriting (Cyrillic only)', license: 'author sample, not for redistribution' } };
+const fontText = (key, field) => (T === I18N.en && (FONT_EN[FONTS[key].title] || {})[field]) || FONTS[key][field];
 function setLang(lang, remember) {
   T = I18N[lang];
   document.documentElement.lang = lang;
   document.title = T.title;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[el.dataset.t]);
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  for (const opt of $('font').options) opt.text = `${FONTS[opt.value].title} — ${T.forms(formsCount(FONTS[opt.value]))}`;
+  for (const opt of $('font').options) opt.text = `${fontText(opt.value, 'title')} — ${T.forms(formsCount(FONTS[opt.value]))}`;
   const text = $('text').value;  // свой текст не трогаем, меняем только пустой или пример
   if (!text.trim() || Object.values(I18N).some(t => t.sample === text)) $('text').value = T.sample;
   if (remember) {
@@ -273,7 +279,7 @@ function refresh() {
   const glyphs = current.pages.reduce((n, p) => n + p.lines.reduce((m, l) => m + (l.d.match(/M/g) || []).length, 0), 0);
   const F = FONTS[current.o.font];
   $('status').textContent = T.stats(current.pages.length, glyphs, Math.round(performance.now() - t0)) + '\n' +
-    `${T.fontLine}: ${F.title}, ${T.forms(formsCount(F))}; ${F.license}`;
+    `${T.fontLine}: ${fontText(current.o.font, 'title')}, ${T.forms(formsCount(F))}; ${fontText(current.o.font, 'license')}`;
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 120); };
 document.querySelectorAll('aside input, aside select, aside textarea').forEach(el => el.addEventListener('input', later));
